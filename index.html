@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VANTA Finanzas</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#f5f5f4">
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+<style>
+:root{--bg:#f5f5f4;--card:#fff;--ink:#111;--mut:#777;--line:#e6e6e4;--ok:#1f9d55;--warn:#e8840c;--bad:#d64545}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,Roboto,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);padding:24px 16px 14px;display:flex;align-items:center;justify-content:space-between}
+header h1{font-size:20px;letter-spacing:4px;font-weight:800}
+header small{display:block;font-size:10px;color:var(--mut);letter-spacing:2px;font-weight:600}
+.hbtn{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;font-size:13px;font-weight:700;color:#111}
+.hbtn.on{background:#111;color:#fff;border-color:#111}
+main{padding:0 14px 78px}
+nav{position:fixed;bottom:0;left:0;right:0;height:62px;background:#fff;border-top:1px solid var(--line);display:flex;z-index:20}
+nav button{flex:1;border:0;background:none;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button svg{width:22px;height:22px}
+nav button.on{color:#111;font-weight:700}
+.block{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+.block h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.row:last-child{border-bottom:0}
+.row span:last-child{text-align:right}
+.big{font-size:24px;font-weight:800}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:18px;padding:7px 12px;font-size:13px;color:#111}
+.chip.on{background:#111;color:#fff;border-color:#111}
+.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin-bottom:10px;background:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;display:flex;gap:10px}
+.card.gray .thumb,.card.gray .info{opacity:.5;filter:grayscale(1)}
+.thumb{width:64px;height:64px;border-radius:10px;background:#eee center/cover no-repeat;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:10px;text-align:center}
+.cinfo{flex:1;min-width:0}
+.cinfo .t{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cinfo .s{font-size:12px;color:var(--mut);margin-top:2px}
+.nums{display:flex;gap:14px;margin-top:6px;font-size:11px;color:var(--mut);flex-wrap:wrap}
+.nums b{display:block;font-size:14px;color:#111}
+.nums b.pos{color:var(--ok)}.nums b.neg{color:var(--bad)}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;background:#eee;color:#444;margin:2px 4px 0 0;text-transform:uppercase;letter-spacing:.5px}
+.b-almacen{background:#ececec;color:#666}.b-caja{background:#fff2e0;color:#b86200}.b-stock{background:#e3f6ea;color:#16794a}.b-vendido{background:#111;color:#fff}.b-oculto{background:#f1e8ff;color:#6b3fb5}.b-personal{background:#e6f0ff;color:#2457a6}
+.actions{display:flex;gap:8px;margin-top:10px}
+.btn{border:0;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:700;background:#111;color:#fff;width:100%}
+.btn.sec{background:#fff;color:#111;border:1px solid #111}
+.btn.ghost{background:#e9e9e7;color:#111}
+.btn.danger{background:#fff;color:var(--bad);border:1px solid var(--bad)}
+.btn.sm{padding:9px 10px;font-size:13px}
+.btn:disabled{opacity:.4}
+.empty{text-align:center;color:var(--mut);padding:30px 10px;font-size:14px}
+.pencil{border:0;background:#f0f0ef;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#111;flex-shrink:0}
+.pencil svg{width:17px;height:17px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px 14px 24px}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px}
+.sheet .top h2{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{border:0;background:#e9e9e7;border-radius:50%;width:36px;height:36px;font-size:16px;color:#111;flex-shrink:0}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff;color:#111;font-family:inherit}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.photos{display:flex;gap:10px;flex-wrap:wrap}
+.ph{width:76px;height:76px;border-radius:10px;background:#eee center/cover;position:relative;margin-top:6px}
+.ph button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#111;color:#fff;font-size:12px}
+.pickers{display:flex;gap:8px;margin-top:10px}
+.filebtn{flex:1;position:relative;overflow:hidden;border:1px dashed #999;border-radius:10px;padding:11px;text-align:center;font-size:13px;font-weight:700;background:#fff;color:#111;margin:0}
+.filebtn input{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0}
+.gallery{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
+.gallery img{height:190px;border-radius:12px}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}
+#toast{position:fixed;top:0;left:0;right:0;z-index:100;padding:6px 12px;font-size:12px;font-weight:700;color:#fff;text-align:center;transform:translateY(-100%);transition:transform .12s;pointer-events:none}
+#toast.show{transform:translateY(0)}
+#toast.ok{background:var(--ok)}#toast.warn{background:var(--warn)}
+.ovc{align-items:center}
+.cbox{background:#fff;border-radius:16px;padding:18px;width:86%;max-width:360px}
+.cbox p{font-size:17px;font-weight:800;margin-bottom:6px}
+.cbox .sub{font-size:13px;color:var(--mut);margin-bottom:14px}
+#login{max-width:380px;margin:70px auto;padding:0 20px}
+#login h1{font-size:32px;letter-spacing:8px;text-align:center}
+#login p{text-align:center;color:var(--mut);margin-bottom:24px;letter-spacing:2px;font-size:12px}
+.pick{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:0 0 8px;color:#111;font-size:15px}
+.pick input[type=checkbox]{width:22px;height:22px;flex-shrink:0}
+.seg{display:flex;background:#e9e9e7;border-radius:10px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;padding:8px 2px;border-radius:8px;font-size:12px;font-weight:700;color:#555}
+.seg button.on{background:#fff;color:#111}
+input[type=range]{padding:0;border:0;background:none}
+textarea{width:100%;min-height:140px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-family:monospace;background:#fff;color:#111}
+.audit{font-size:11px;color:#999;margin-top:4px}
+.back{border:0;background:none;font-size:14px;font-weight:700;color:#111;padding:4px 0 12px}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<div id="login" style="display:none">
+  <h1>VANTA</h1><p>FINANZAS</p>
+  <label>Correo</label><input id="l_e" type="email" autocomplete="username">
+  <label>Contraseña</label><input id="l_p" type="password" autocomplete="current-password">
+  <button class="btn" id="l_b" style="margin-top:18px">Entrar</button>
+</div>
+
+<div id="app" style="display:none">
+  <header><div><h1>VANTA</h1><small>FINANZAS</small></div><button class="hbtn" id="btnAn">Analytics</button></header>
+  <main id="view"></main>
+  <nav id="nav"></nav>
+</div>
+<div id="modals"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc, getDoc, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDChdKujgH3mQFq8ayk9Qc6Peg4WRDxgLU",
+  authDomain: "vanta-finanzas.firebaseapp.com",
+  projectId: "vanta-finanzas",
+  storageBucket: "vanta-finanzas.firebasestorage.app",
+  messagingSenderId: "509154308943",
+  appId: "1:509154308943:web:146e348a05daa8c1f74b3a"
+};
+const fb = initializeApp(firebaseConfig);
+const auth = getAuth(fb);
+const db = getFirestore(fb);
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n = v => { const x = parseFloat(String(v ?? '').replace(',', '.')); return isNaN(x) ? 0 : x; };
+const fmt = v => (Math.round(n(v) * 100) / 100).toLocaleString('es-PE', {minimumFractionDigits:2, maximumFractionDigits:2});
+const S_ = v => 'S/ ' + fmt(v);
+const U_ = v => '$ ' + fmt(v);
+const pad = x => String(x).padStart(2, '0');
+const hoy = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const mesActual = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
+const sum = (arr, f) => arr.reduce((a, x) => a + n(f(x)), 0);
+const row = (a, b) => `<div class="row"><span>${a}</span><span>${b}</span></div>`;
+const gHtml = g => `<b class="${g >= 0 ? 'pos' : 'neg'}">${S_(g)}</b>`;
+const EST = {almacen:'Almacén', caja:'En caja', stock:'Disponible', vendido:'Vendido', oculto:'Oculto'};
+const ICON = {
+  pencil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
+  tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
+  dots:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>'
+};
+
+/* ---------- estado ---------- */
+const S = {
+  productos:[], cajas:[], gastos:[], recurrentes:[], respaldos:null, cfg:{tc:3.75, costoKg:10, margen:40, catsGasto:[]},
+  masView:null, gMes:mesActual(),
+  tab:'resumen', an:false, catTab:'stock', invTab:'todos', q:'', marca:'',
+  resPer:'mes', resMes:mesActual(), resAnio:new Date().getFullYear(), desc:20, cajaOpen:null, unsub:[]
+};
+
+/* ---------- aviso arriba (1 segundo) ---------- */
+let tt;
+function toast(msg, type = 'ok') {
+  const t = $('#toast'); t.textContent = msg; t.className = type + ' show';
+  clearTimeout(tt); tt = setTimeout(() => { t.className = type; }, 1000);
+}
+const err = e => { console.error(e); toast(e && e.code === 'permission-denied' ? 'Sin permiso en Firebase (revisa las reglas)' : 'Error: ' + ((e && e.message) || e), 'warn'); };
+
+/* ---------- confirmación ¿Estás seguro? ---------- */
+function confirmar(msg, sub = '') {
+  return new Promise(res => {
+    const ov = document.createElement('div'); ov.className = 'ov ovc';
+    ov.innerHTML = `<div class="cbox"><p>${esc(msg)}</p><div class="sub">${esc(sub)}</div><div class="actions"><button class="btn ghost" data-r="0">No</button><button class="btn" data-r="1">Sí</button></div></div>`;
+    ov.onclick = e => { const r = e.target.dataset.r; if (r !== undefined) { ov.remove(); res(r === '1'); } };
+    document.body.appendChild(ov);
+  });
+}
+
+/* ---------- ventana inferior ---------- */
+function sheet(title, html, pencil = false) {
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = `<div class="sheet"><div class="top"><h2>${esc(title)}</h2><div style="display:flex;gap:8px">${pencil ? '<button class="pencil" data-a="edit">' + ICON.pencil + '</button>' : ''}<button class="x" data-a="close">✕</button></div></div><div class="body">${html}</div></div>`;
+  ov.addEventListener('click', e => { if (e.target.closest('[data-a="close"]')) ov.remove(); });
+  $('#modals').appendChild(ov);
+  return ov;
+}
+
+/* ---------- imágenes (se reducen para guardarlas gratis) ---------- */
+function comprimirSrc(src, max, q, maxLen = 300000) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        let w = Math.round(img.width * s), h = Math.round(img.height * s), d = '', tries = 0;
+        const c = document.createElement('canvas'), x = c.getContext('2d');
+        do {
+          c.width = w; c.height = h; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+          d = c.toDataURL('image/jpeg', q); w = Math.round(w * 0.8); h = Math.round(h * 0.8); tries++;
+        } while (d.length > maxLen && tries < 6);
+        res(d);
+      } catch (e) { rej(e); }
+    };
+    img.onerror = () => rej('img');
+    img.src = src;
+  });
+}
+function comprimir(file, max, q, maxLen) {
+  let url = null;
+  try { url = URL.createObjectURL(file); } catch (e) {}
+  if (url) return comprimirSrc(url, max, q, maxLen).finally(() => URL.revokeObjectURL(url));
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => comprimirSrc(r.result, max, q, maxLen).then(res, rej);
+    r.onerror = () => rej('read');
+    r.readAsDataURL(file);
+  });
+}
+
+/* ---------- cálculos ---------- */
+const get = id => S.productos.find(p => p.id === id);
+const cajaById = id => S.cajas.find(c => c.id === id);
+const cajaProds = c => S.productos.filter(p => p.cajaId === c.id);
+const cajaTotUSD = c => n(c.kilos) * n(c.costoKg) + n(c.envioMiami) + n(c.cajaMed) + n(c.cajaGrande) + n(c.otros);
+const cajaTotPEN = c => cajaTotUSD(c) * n(c.tc);
+const compraPEN = p => (n(p.precioUSD) + n(p.taxUSD)) * n(p.tc);
+function envioShare(p) {
+  if (!p.cajaId) return 0; const c = cajaById(p.cajaId); if (!c) return 0;
+  const k = cajaProds(c).length; return k ? cajaTotPEN(c) / k : 0;
+}
+const costoPEN = p => compraPEN(p) + envioShare(p);
+const ganancia = p => n(p.precioVenta) - costoPEN(p);
+const sugCosto = c => Math.ceil(n(c) * (1 + n(S.cfg.margen) / 100));
+const sugerido = p => sugCosto(costoPEN(p));
+const gananciaVenta = p => n(p.venta && p.venta.precio) - costoPEN(p) - n(p.venta && p.venta.envio);
+const OPER = ['stock', 'vendido', 'oculto'];
+const CATS = ['Shopify', 'Paquetería', 'Stickers', 'Publicidad', 'Envíos y transporte'];
+const allCats = () => [...CATS, ...(S.cfg.catsGasto || [])];
+const sigMes = m => { let [y, mo] = m.split('-').map(Number); mo++; if (mo > 12) { mo = 1; y++; } return y + '-' + pad(mo); };
+const prevMes = m => { let [y, mo] = m.split('-').map(Number); mo--; if (mo < 1) { mo = 12; y--; } return y + '-' + pad(mo); };
+const fechaMes = (m, dia) => { const [y, mo] = m.split('-').map(Number); const dim = new Date(y, mo, 0).getDate(); return m + '-' + pad(Math.min(Math.max(1, Math.round(n(dia)) || 1), dim)); };
+const fechaHora = t => { const d = new Date(t); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const USUARIOS = {'vantaperushop@gmail.com':'Anderson', 'milici.18.11@gmail.com':'Milagros'};
+const yo = () => (auth.currentUser && auth.currentUser.email) || '';
+const nombre = e => USUARIOS[e] || (e ? e.split('@')[0] : '—');
+const meta = () => ({editadoPor:yo(), editadoEn:Date.now()});
+const nuevoMeta = () => ({creadoPor:yo(), creado:Date.now(), editadoPor:yo(), editadoEn:Date.now()});
+const audit = o => o.editadoPor ? 'Editado por ' + esc(nombre(o.editadoPor)) + ' · ' + fechaHora(o.editadoEn) : (o.creadoPor ? 'Creado por ' + esc(nombre(o.creadoPor)) : '');
+const upd = (id, data) => updateDoc(doc(db, 'productos', id), {...data, ...meta()}).catch(e => { err(e); throw e; });
+
+/* ---------- login ---------- */
+$('#l_b').onclick = async () => {
+  const e = $('#l_e').value.trim(), p = $('#l_p').value;
+  if (!e || !p) return toast('Escribe correo y contraseña', 'warn');
+  try { await signInWithEmailAndPassword(auth, e, p); } catch (x) { toast('Correo o contraseña incorrectos', 'warn'); }
+};
+onAuthStateChanged(auth, u => {
+  if (u) { $('#login').style.display = 'none'; $('#app').style.display = 'block'; iniciar(); }
+  else { S.unsub.forEach(f => f()); S.unsub = []; $('#app').style.display = 'none'; $('#login').style.display = 'block'; }
+});
+
+function iniciar() {
+  if (S.unsub.length) return;
+  S.unsub.push(onSnapshot(collection(db, 'productos'), snap => {
+    S.productos = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => (b.creado || 0) - (a.creado || 0)); render();
+  }, err));
+  S.unsub.push(onSnapshot(collection(db, 'cajas'), snap => {
+    S.cajas = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => (b.creado || 0) - (a.creado || 0)); render();
+  }, err));
+  S.unsub.push(onSnapshot(collection(db, 'gastos'), snap => { S.gastos = snap.docs.map(d => ({id:d.id, ...d.data()})); render(); }, err));
+  S.unsub.push(onSnapshot(collection(db, 'recurrentes'), snap => { S.recurrentes = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => (a.creado || 0) - (b.creado || 0)); render(); generarRecurrentes(); }, err));
+  S.unsub.push(onSnapshot(doc(db, 'config', 'app'), d => { if (d.exists()) S.cfg = {...S.cfg, ...d.data()}; render(); }, err));
+  render();
+}
+
+/* ---------- navegación ---------- */
+const NAV = [['resumen','Resumen',ICON.home],['catalogo','Catálogo',ICON.tag],['cajas','Cajas',ICON.box],['inventario','Inventario',ICON.list],['mas','Más',ICON.dots]];
+$('#nav').innerHTML = NAV.map(([k, l, i]) => `<button data-t="${k}">${i}<span>${l}</span></button>`).join('');
+$('#nav').onclick = e => {
+  const b = e.target.closest('[data-t]'); if (!b) return;
+  S.tab = b.dataset.t; S.an = false; S.q = ''; S.marca = ''; S.cajaOpen = null; S.masView = null; render(); window.scrollTo(0, 0);
+};
+$('#btnAn').onclick = () => { S.an = !S.an; render(); window.scrollTo(0, 0); };
+
+function render() {
+  if (!auth.currentUser) return;
+  const ae = document.activeElement; const keep = ae && ae.id === 'q' ? ae.selectionStart : null;
+  $('#btnAn').classList.toggle('on', S.an);
+  [...$('#nav').children].forEach(b => b.classList.toggle('on', !S.an && b.dataset.t === S.tab));
+  const v = $('#view');
+  if (S.an) v.innerHTML = vAnalytics();
+  else if (S.tab === 'resumen') v.innerHTML = vResumen();
+  else if (S.tab === 'catalogo') v.innerHTML = vCatalogo();
+  else if (S.tab === 'cajas') v.innerHTML = S.cajaOpen ? vCajaDet() : vCajas();
+  else if (S.tab === 'inventario') v.innerHTML = vInventario();
+  else v.innerHTML = vMas();
+  if (keep !== null) { const q = $('#q'); if (q) { q.focus(); try { q.setSelectionRange(keep, keep); } catch (x) {} } }
+}
+
+/* ---------- buscador y filtros ---------- */
+const marcas = list => [...new Set(list.map(p => (p.marca || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+function filtrar(list) {
+  const q = S.q.toLowerCase().trim();
+  return list.filter(p => (!S.marca || p.marca === S.marca) && (!q || [p.nombre, p.marca, p.codigo, p.lugar].join(' ').toLowerCase().includes(q)));
+}
+function buscador(list) {
+  const ms = marcas(list);
+  return `<input class="search" id="q" placeholder="Buscar por nombre, marca o código" value="${esc(S.q)}">` +
+    (ms.length > 1 ? `<div class="chips">${ms.map(m => `<button class="chip ${S.marca === m ? 'on' : ''}" data-act="marca" data-v="${esc(m)}">${esc(m)}</button>`).join('')}</div>` : '');
+}
+const thumb = p => `<div class="thumb" data-act="det" data-id="${p.id}" style="${p.thumb ? 'background-image:url(' + p.thumb + ')' : ''}">${p.thumb ? '' : 'Sin foto'}</div>`;
+
+/* ---------- RESUMEN ---------- */
+function vResumen() {
+  const per = S.resPer;
+  const inP = f => { if (!f) return false; if (per === 'todo') return true; if (per === 'mes') return f.startsWith(S.resMes); return f.startsWith(String(S.resAnio)); };
+  const P = S.productos;
+  const vend = P.filter(p => p.estado === 'vendido' && inP(p.venta && p.venta.fecha));
+  const ing = sum(vend, p => p.venta.precio), cv = sum(vend, costoPEN), ev = sum(vend, p => p.venta.envio), gn = ing - cv - ev;
+  const compras = sum(P.filter(p => OPER.includes(p.estado) && inP(p.fecha)), compraPEN);
+  const ec = sum(S.cajas.filter(c => c.estado === 'lista' && inP(c.fecha)), cajaTotPEN);
+  const gg = sum(S.gastos.filter(g => inP(g.fecha)), g => g.monto);
+  const egr = compras + ec + ev + gg;
+  const years = [...new Set([new Date().getFullYear(), ...P.map(p => +String(p.fecha || '').slice(0, 4)), ...P.map(p => +String((p.venta && p.venta.fecha) || '').slice(0, 4))].filter(Boolean))].sort((a, b) => b - a);
+  const sel = per === 'mes' ? `<input type="month" id="resMes" value="${S.resMes}" style="margin-bottom:12px">`
+    : per === 'anio' ? `<select id="resAnio" style="margin-bottom:12px">${years.map(y => `<option ${y == S.resAnio ? 'selected' : ''}>${y}</option>`).join('')}</select>` : '';
+  return `<div class="seg"><button class="${per === 'mes' ? 'on' : ''}" data-act="per" data-v="mes">Mes</button><button class="${per === 'anio' ? 'on' : ''}" data-act="per" data-v="anio">Año</button><button class="${per === 'todo' ? 'on' : ''}" data-act="per" data-v="todo">Desde el inicio</button></div>${sel}
+  <div class="block"><h3>Ganancia neta de ventas</h3><div class="big ${gn >= 0 ? 'pos' : 'neg'}">${S_(gn)}</div><div class="hint">${vend.length} producto(s) vendido(s)</div></div>
+  <div class="block"><h3>Ventas</h3>${row('Ingresos', S_(ing))}${row('Costo de lo vendido', S_(cv))}${row('Envíos pagados', S_(ev))}${row('<b>Ganancia neta</b>', gHtml(gn))}${row('Gastos generales', S_(gg))}${row('<b>Ganancia real (menos gastos)</b>', gHtml(gn - gg))}</div>
+  <div class="block"><h3>Ingresos y egresos</h3>${row('Ingresos', S_(ing))}${row('Compras de productos', S_(compras))}${row('Envíos de cajas', S_(ec))}${row('Envíos de ventas', S_(ev))}${row('Gastos generales', S_(gg))}${row('<b>Total egresos</b>', '<b>' + S_(egr) + '</b>')}${row('<b>Balance</b>', gHtml(ing - egr))}</div>
+  <div class="hint" style="text-align:center;margin-bottom:6px">Solo informativo. Lo que está en Almacén o en cajas en armado no cuenta.</div>`;
+}
+
+/* ---------- ANALYTICS ---------- */
+function vAnalytics() {
+  const P = S.productos, vend = P.filter(p => p.estado === 'vendido'), stock = P.filter(p => p.estado === 'stock'), ocul = P.filter(p => p.estado === 'oculto');
+  const ing = sum(vend, p => p.venta && p.venta.precio), cv = sum(vend, costoPEN), ev = sum(vend, p => p.venta && p.venta.envio), gan = ing - cv - ev;
+  const compras = sum(P.filter(p => OPER.includes(p.estado)), compraPEN), ec = sum(S.cajas.filter(c => c.estado === 'lista'), cajaTotPEN), gg = sum(S.gastos, g => g.monto), egr = compras + ec + ev + gg;
+  const conP = stock.filter(p => n(p.precioVenta) > 0), sinP = stock.length - conP.length;
+  const inv = sum(stock, costoPEN), valor = sum(conP, p => p.precioVenta), gs = sum(conP, ganancia);
+  const pm = {}; vend.forEach(p => { const m = p.marca || '—'; pm[m] = pm[m] || {u:0, g:0}; pm[m].u++; pm[m].g += gananciaVenta(p); });
+  const mr = Object.entries(pm).sort((a, b) => b[1].g - a[1].g).map(([m, o]) => row(esc(m) + ` (${o.u})`, gHtml(o.g))).join('') || '<div class="hint">Aún no hay ventas.</div>';
+  const pStock = P.filter(p => p.estado === 'stock'), conPrecio = pStock.filter(p => n(p.precioVenta) > 0), sinPrecio = pStock.length - conPrecio.length;
+  const vStock = sum(conPrecio, p => p.precioVenta), totV = vStock + ing;
+  const pCat = P.filter(p => OPER.includes(p.estado)), cProd = sum(pCat, compraPEN);
+  const totE = cProd + ec + ev + gg, res = totV - totE;
+  const proy = `<div class="block"><h3>Proyección total</h3>
+    ${row('Disponibles (precio puesto)', S_(vStock))}${row('Vendidos (precio real)', S_(ing))}${row('<b>Total de ventas</b>', '<b>' + S_(totV) + '</b>')}
+    <div style="height:8px"></div>
+    ${row('Costo de productos (compra + taxes)', S_(cProd))}${row('Envíos de cajas listas', S_(ec))}${row('Envíos de ventas', S_(ev))}${row('Gastos generales', S_(gg))}${row('<b>Total de egresos</b>', '<b>' + S_(totE) + '</b>')}
+    <div style="height:8px"></div>
+    <div class="row"><span><b>Resultado</b></span><span class="big ${res >= 0 ? 'pos' : 'neg'}" style="font-size:20px">${S_(res)}</span></div>
+    ${sinPrecio ? `<div class="hint">⚠ ${sinPrecio} producto(s) disponible(s) sin precio de venta: suman costo pero no venta.</div>` : ''}
+    <div class="hint">Solo cuenta lo que está en el Catálogo y las cajas listas. El Almacén y las cajas en armado no cuentan.</div></div>`;
+  return `${proy}<div class="block"><h3>Hasta hoy</h3>${row('Productos vendidos', vend.length)}${row('Ingresos por ventas', S_(ing))}${row('Costo de lo vendido', S_(cv))}${row('Envíos pagados', S_(ev))}${row('<b>Ganancia hasta hoy</b>', gHtml(gan))}${row('Gastos generales', S_(gg))}${row('<b>Ganancia real (menos gastos)</b>', gHtml(gan - gg))}</div>
+  <div class="block"><h3>Dinero total</h3>${row('Compras de productos', S_(compras))}${row('Envíos de cajas', S_(ec))}${row('Envíos de ventas', S_(ev))}${row('Gastos generales', S_(gg))}${row('<b>Egresos totales</b>', '<b>' + S_(egr) + '</b>')}${row('Ingresos totales', S_(ing))}${row('<b>Balance</b>', gHtml(ing - egr))}${ocul.length ? row('Ocultos (te los quedaste)', ocul.length + ' · ' + S_(sum(ocul, costoPEN))) : ''}</div>
+  <div class="block"><h3>Si vendes todo el stock</h3>${row('Productos disponibles', stock.length)}${row('Invertido en stock', S_(inv))}${row('Valor de venta', S_(valor))}${row('Ganancia del stock', gHtml(gs))}${row('<b>Ganancia total final</b>', gHtml(gan + gs))}${sinP ? `<div class="hint">⚠ ${sinP} producto(s) sin precio de venta no se incluyen.</div>` : ''}</div>
+  <div class="block"><h3>Simulador de ofertas</h3><label>Descuento: <b id="descLbl">${S.desc}%</b></label><input type="range" id="desc" min="0" max="70" step="5" value="${S.desc}"><div id="simbox">${simHTML()}</div></div>
+  <div class="block"><h3>Ganancia por marca (vendidos)</h3>${mr}</div>`;
+}
+function simHTML() {
+  const conP = S.productos.filter(p => p.estado === 'stock' && n(p.precioVenta) > 0), d = S.desc / 100;
+  let tot = 0, venta = 0; const perd = [];
+  conP.forEach(p => { const pv = n(p.precioVenta) * (1 - d), g = pv - costoPEN(p); tot += g; venta += pv; if (g < 0) perd.push([p, g]); });
+  return `${row('Venta con descuento', S_(venta))}${row('Ganancia con descuento', gHtml(tot))}${row('Productos en pérdida', perd.length)}` +
+    perd.map(([p, g]) => `<div class="hint">• ${esc(p.nombre)} (${esc(p.marca)}): <span class="neg">${S_(g)}</span></div>`).join('');
+}
+
+/* ---------- CATÁLOGO ---------- */
+function vCatalogo() {
+  const tabs = [['stock','Disponibles'],['vendido','Vendidos'],['oculto','Ocultos'],['almacen','Almacén']];
+  const base = t => t === 'almacen' ? S.productos.filter(p => p.estado === 'almacen' || p.estado === 'caja') : S.productos.filter(p => p.estado === t);
+  const list = filtrar(base(S.catTab));
+  if (S.catTab === 'vendido') list.sort((a, b) => String((b.venta && b.venta.fecha) || '').localeCompare(String((a.venta && a.venta.fecha) || '')));
+  return `<div class="seg">${tabs.map(([k, l]) => `<button class="${S.catTab === k ? 'on' : ''}" data-act="catTab" data-v="${k}">${l} (${base(k).length})</button>`).join('')}</div>
+  ${S.catTab === 'almacen' ? '<div class="hint" style="margin:-4px 0 10px">Productos aún no disponibles. No cuentan en gastos ni resúmenes.</div>' : ''}
+  ${buscador(base(S.catTab))}
+  ${list.length ? list.map(cardCat).join('') : '<div class="empty">No hay productos aquí.</div>'}`;
+}
+function cardCat(p) {
+  const gray = p.estado === 'almacen' || p.estado === 'caja', c = p.cajaId ? cajaById(p.cajaId) : null;
+  let nums = '', acts = '';
+  if (p.estado === 'vendido') {
+    const v = p.venta || {}, g = gananciaVenta(p);
+    nums = `<span>Vendido<b>${S_(v.precio)}</b></span><span>Envío${v.destino ? ' (' + esc(v.destino) + ')' : ''}<b>${S_(v.envio)}</b></span><span>Ganancia<b class="${g >= 0 ? 'pos' : 'neg'}">${S_(g)}</b></span>`;
+    acts = `<button class="btn sec sm" data-act="deshacerVenta" data-id="${p.id}">Deshacer venta</button>`;
+  } else if (gray) {
+    nums = `<span>Compra<b>${S_(compraPEN(p))}</b></span>`;
+    if (p.estado === 'almacen') acts = `<button class="btn sec sm" data-act="enviarCat" data-id="${p.id}">Enviar al catálogo</button>`;
+  } else {
+    const g = ganancia(p), tiene = n(p.precioVenta) > 0;
+    nums = `<span>Costo<b>${S_(costoPEN(p))}</b></span><span>${tiene ? 'Precio' : 'Sugerido'}<b>${tiene ? S_(p.precioVenta) : S_(sugerido(p))}</b></span><span>Ganancia<b class="${g >= 0 ? 'pos' : 'neg'}">${tiene ? S_(g) : '—'}</b></span>`;
+    acts = p.estado === 'stock'
+      ? `<button class="btn sec sm" data-act="ocultar" data-id="${p.id}">Ocultar</button><button class="btn sm" data-act="vender" data-id="${p.id}">Vendido</button>`
+      : `<button class="btn sec sm" data-act="mostrar" data-id="${p.id}">Mostrar de nuevo</button>`;
+  }
+  const badges = (p.origen === 'personal' ? '<span class="badge b-personal">Envío personal</span>' : '') +
+    (p.estado === 'caja' && c ? `<span class="badge b-caja">${esc(c.nombre)}</span>` : '') +
+    (p.estado === 'almacen' ? '<span class="badge b-almacen">Almacén</span>' : '') +
+    (p.estado === 'vendido' && p.venta ? `<span class="badge">${esc(p.venta.fecha)}</span>` : '');
+  return `<div class="card ${gray ? 'gray' : ''}">${thumb(p)}<div class="cinfo"><div class="info" data-act="det" data-id="${p.id}"><div class="t">${esc(p.nombre)}</div><div class="s">${esc(p.marca)}${p.codigo ? ' · ' + esc(p.codigo) : ''}</div>${badges ? '<div>' + badges + '</div>' : ''}<div class="nums">${nums}</div></div>${acts ? `<div class="actions">${acts}</div>` : ''}</div></div>`;
+}
+  /* ---------- CAJAS ---------- */
+function vCajas() {
+  return `<button class="btn" data-act="nuevaCaja" style="margin-bottom:12px">+ Nueva caja</button>` +
+    (S.cajas.length ? S.cajas.map(c => {
+      const k = cajaProds(c).length, t = cajaTotPEN(c), arm = c.estado !== 'lista';
+      return `<div class="card" data-act="openCaja" data-id="${c.id}"><div class="cinfo"><div class="t">${esc(c.nombre)} <span class="badge ${arm ? 'b-caja' : 'b-stock'}">${arm ? 'En armado' : 'Lista'}</span></div><div class="s">${esc(c.fecha)} · ${k} producto(s) · ${n(c.kilos)} kg</div><div class="nums"><span>Envío total<b>${S_(t)}</b></span><span>Por producto<b>${S_(k ? t / k : 0)}</b></span></div><div class="audit">${audit(c)}</div></div></div>`;
+    }).join('') : '<div class="empty">Aún no tienes cajas.</div>');
+}
+function vCajaDet() {
+  const c = cajaById(S.cajaOpen); if (!c) { S.cajaOpen = null; return vCajas(); }
+  const ps = cajaProds(c), k = ps.length, tot = cajaTotPEN(c), share = k ? tot / k : 0, arm = c.estado !== 'lista';
+  const inv = sum(ps, costoPEN), conP = ps.filter(p => n(p.precioVenta) > 0), venta = sum(conP, p => p.precioVenta), gEst = sum(conP, ganancia);
+  const prods = k ? ps.map(p => {
+    const tiene = n(p.precioVenta) > 0, g = ganancia(p);
+    return `<div class="card" style="margin-bottom:8px">${thumb(p)}<div class="cinfo"><div data-act="precio" data-id="${p.id}"><div class="t">${esc(p.nombre)}</div><div class="s">${esc(p.marca)}${p.codigo ? ' · ' + esc(p.codigo) : ''} <span class="badge b-${p.estado}">${EST[p.estado] || ''}</span></div>
+    <div class="nums"><span>Compra<b>${S_(compraPEN(p))}</b></span><span>Envío<b>${S_(share)}</b></span><span>Costo final<b>${S_(costoPEN(p))}</b></span></div>
+    <div class="nums"><span>Precio de venta<b>${tiene ? S_(p.precioVenta) : 'Toca para poner'}</b></span><span>Sugerido<b>${S_(sugerido(p))}</b></span>${tiene ? `<span>Ganancia<b class="${g >= 0 ? 'pos' : 'neg'}">${S_(g)}</b></span>` : ''}</div></div>
+    ${arm ? `<div class="actions"><button class="btn danger sm" data-act="quitarCaja" data-id="${p.id}">Quitar de la caja</button></div>` : ''}</div></div>`;
+  }).join('') : '<div class="hint">Aún no hay productos en esta caja.</div>';
+  return `<button class="back" data-act="cajaBack">← Cajas</button>
+  <div class="block"><h3><span>${esc(c.nombre)} <span class="badge ${arm ? 'b-caja' : 'b-stock'}">${arm ? 'En armado' : 'Lista'}</span></span><button class="pencil" data-act="editCaja" data-id="${c.id}">${ICON.pencil}</button></h3>${row('Fecha', esc(c.fecha))}${row('Tipo de cambio', n(c.tc).toFixed(3))}<div class="audit">${audit(c)}</div></div>
+  <div class="block"><h3>Costos de envío</h3>${row(`Kilos (${n(c.kilos)} kg × ${U_(c.costoKg)})`, U_(n(c.kilos) * n(c.costoKg)))}${row('Envío a Miami', U_(c.envioMiami))}${row('Caja mediana', U_(c.cajaMed))}${row('Caja grande', U_(c.cajaGrande))}${row('Otros', U_(c.otros))}${row('<b>Total del envío</b>', '<b>' + U_(cajaTotUSD(c)) + ' · ' + S_(tot) + '</b>')}${row('Envío por producto', '<b>' + S_(share) + '</b>')}</div>
+  <div class="block"><h3>Productos (${k})</h3>${arm && k ? '<div class="hint" style="margin:-4px 0 10px">Sugerencias provisionales: cambian mientras agregues productos.</div>' : ''}${prods}${arm ? '<button class="btn sec" data-act="agregarCaja" style="margin-top:6px">+ Agregar productos del almacén</button>' : ''}</div>
+  <div class="block"><h3>Resumen de la caja</h3>${row('Inversión total', S_(inv))}${row('Venta total (con precio puesto)', S_(venta))}${row('Ganancia estimada', gHtml(gEst))}${k - conP.length ? `<div class="hint">${k - conP.length} producto(s) sin precio de venta.</div>` : ''}</div>
+  ${arm ? `<button class="btn" data-act="cajaLista" ${k ? '' : 'disabled'}>Caja lista → pasar al Catálogo</button><button class="btn danger" style="margin-top:10px" data-act="delCaja">Eliminar caja</button>`
+        : '<button class="btn sec" data-act="reabrir">Reabrir caja</button>'}`;
+}
+
+/* ---------- INVENTARIO ---------- */
+function vInventario() {
+  const tabs = [['todos','Todos'],['almacen','Almacén'],['caja','En caja'],['stock','Disponible'],['vendido','Vendido'],['oculto','Oculto']];
+  const base = t => t === 'todos' ? S.productos : S.productos.filter(p => p.estado === t);
+  const list = filtrar(base(S.invTab));
+  return `<button class="btn" data-act="nuevoProd" style="margin-bottom:12px">+ Añadir producto nuevo</button>
+  <div class="chips">${tabs.map(([k, l]) => `<button class="chip ${S.invTab === k ? 'on' : ''}" data-act="invTab" data-v="${k}">${l} (${base(k).length})</button>`).join('')}</div>
+  ${buscador(base(S.invTab))}
+  ${list.length ? list.map(cardInv).join('') : '<div class="empty">No hay productos.</div>'}`;
+}
+function cardInv(p) {
+  const c = p.cajaId ? cajaById(p.cajaId) : null;
+  return `<div class="card" data-act="det" data-id="${p.id}">${thumb(p)}<div class="cinfo"><div class="t">${esc(p.nombre)}</div><div class="s">${esc(p.marca)}${p.codigo ? ' · ' + esc(p.codigo) : ''}</div>
+  <div><span class="badge b-${p.estado}">${EST[p.estado] || p.estado}</span>${p.origen === 'personal' ? '<span class="badge b-personal">Envío personal</span>' : ''}${c ? `<span class="badge">${esc(c.nombre)}</span>` : ''}</div>
+  <div class="nums"><span>Compra<b>${U_(n(p.precioUSD) + n(p.taxUSD))}</b></span><span>T.C.<b>${n(p.tc).toFixed(3)}</b></span><span>En soles<b>${S_(compraPEN(p))}</b></span></div>
+  <div class="s">${esc(p.fecha || '')}${p.lugar ? ' · ' + esc(p.lugar) : ''}</div><div class="audit">${audit(p)}</div>
+  ${p.estado === 'almacen' && !p.cajaId ? `<div class="actions"><button class="btn sec sm" data-act="enviarCat" data-id="${p.id}">Enviar al catálogo</button></div>` : ''}</div></div>`;
+}
+
+/* ---------- MÁS ---------- */
+function vMas() {
+  if (S.masView === 'gastos') return vGastos();
+  if (S.masView === 'backup') return vBackup();
+  const c = S.cfg, m = mesActual(), gm = sum(S.gastos.filter(g => String(g.fecha || '').startsWith(m)), g => g.monto);
+  return `<div class="block"><h3>Gastos</h3>${row('Gastos de este mes', S_(gm))}${row('Gastos mensuales activos', S.recurrentes.filter(r => r.activo !== false).length)}<button class="btn" style="margin-top:10px" data-act="masView" data-v="gastos">Abrir gastos</button></div>
+  <div class="block"><h3>Copia de seguridad</h3><div class="hint" style="margin:0 0 10px">Guarda y restaura todos tus datos.</div><button class="btn sec" data-act="masView" data-v="backup">Abrir copia de seguridad</button></div>
+  <div class="block"><h3>Valores por defecto <button class="pencil" data-act="editCfg">${ICON.pencil}</button></h3>${row('Tipo de cambio', n(c.tc).toFixed(3))}${row('Costo por kilo', U_(c.costoKg))}${row('Margen de ganancia estimada', n(c.margen) + ' %')}<div class="hint">El tipo de cambio y el costo por kilo solo rellenan formularios nuevos (cada producto y cada caja guarda el suyo). El margen calcula el precio sugerido.</div></div>
+  <div class="block"><h3>Cuenta</h3>${row('Usuario', esc(nombre(yo())) + ' · ' + esc(yo()))}<button class="btn sec" style="margin-top:10px" data-act="logout">Cerrar sesión</button></div>
+  <div class="hint" style="text-align:center">VANTA Finanzas · v2</div>`;
+}
+
+/* ---------- GASTOS ---------- */
+function vGastos() {
+  const m = S.gMes, list = S.gastos.filter(g => String(g.fecha || '').startsWith(m)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+  const tot = sum(list, g => g.monto), pc = {};
+  list.forEach(g => { pc[g.categoria] = (pc[g.categoria] || 0) + n(g.monto); });
+  const cats = Object.entries(pc).sort((a, b) => b[1] - a[1]).map(([k, v]) => row(esc(k), S_(v))).join('') || '<div class="hint">Sin gastos este mes.</div>';
+  const recs = S.recurrentes.map(r => `<div class="card" data-act="recDet" data-id="${r.id}"><div class="cinfo"><div class="t">${esc(r.categoria)}${r.concepto ? ' · ' + esc(r.concepto) : ''}</div><div class="s">Día ${n(r.dia)} de cada mes <span class="badge ${r.activo !== false ? 'b-stock' : 'b-almacen'}">${r.activo !== false ? 'Activo' : 'Pausado'}</span></div></div><div style="font-weight:800;white-space:nowrap">${S_(r.monto)}</div></div>`).join('') || '<div class="hint">No tienes gastos mensuales.</div>';
+  const gl = list.map(g => `<div class="card" data-act="gastoDet" data-id="${g.id}"><div class="cinfo"><div class="t">${esc(g.categoria)}</div><div class="s">${esc(g.fecha)}${g.concepto ? ' · ' + esc(g.concepto) : ''}</div>${g.recurrenteId ? '<span class="badge b-personal">Mensual</span>' : ''}<div class="audit">${audit(g)}</div></div><div style="font-weight:800;white-space:nowrap">${S_(g.monto)}</div></div>`).join('') || '<div class="hint">Sin gastos.</div>';
+  return `<button class="back" data-act="masView" data-v="">← Más</button>
+  <button class="btn" data-act="nuevoGasto" style="margin-bottom:12px">+ Nuevo gasto</button>
+  <input type="month" id="gMes" value="${m}" style="margin-bottom:12px">
+  <div class="block"><h3>Total del mes</h3><div class="big">${S_(tot)}</div></div>
+  <div class="block"><h3>Por categoría</h3>${cats}</div>
+  <div class="block"><h3>Gastos del mes (${list.length})</h3>${gl}</div>
+  <div class="block"><h3>Gastos mensuales (se repiten)</h3>${recs}</div>
+  <div class="block"><h3>Categorías</h3><div class="chips" style="flex-wrap:wrap">${CATS.map(c => `<span class="chip">${esc(c)}</span>`).join('')}${(S.cfg.catsGasto || []).map(c => `<button class="chip" data-act="editCat" data-v="${esc(c)}">${esc(c)} ✎</button>`).join('')}</div><button class="btn sec sm" data-act="nuevaCat">+ Nueva categoría</button></div>`;
+}
+
+/* ---------- COPIA DE SEGURIDAD ---------- */
+function vBackup() {
+  const l = S.respaldos;
+  const lista = l === null ? '<div class="hint">Cargando…</div>' : l.length ? l.map(r => `<div class="card"><div class="cinfo"><div class="t">${fechaHora(r.creado)}</div><div class="s">${n(r.np)} productos · ${n(r.nc)} cajas · ${n(r.ng)} gastos${r.por ? ' · ' + esc(nombre(r.por)) : ''}</div><div class="actions"><button class="btn danger sm" data-act="borrarCopia" data-id="${r.id}">Eliminar</button><button class="btn sm" data-act="restCopia" data-id="${r.id}">Restaurar</button></div></div></div>`).join('') : '<div class="hint">Aún no tienes copias.</div>';
+  return `<button class="back" data-act="masView" data-v="">← Más</button>
+  <div class="block"><h3>Copia en la nube</h3><button class="btn" data-act="hacerCopia">Hacer copia ahora</button><div style="margin-top:12px">${lista}</div></div>
+  <div class="block"><h3>Copia en tu celular</h3><div class="hint" style="margin:0 0 10px">Copia tus datos como texto para guardarlos en WhatsApp, Notas o un correo.</div><button class="btn sec" data-act="copiarTexto">Copiar respaldo</button><button class="btn ghost" style="margin-top:8px" data-act="restTexto">Restaurar desde texto</button></div>
+  <div class="hint" style="text-align:center">Las fotos no van en la copia: se quedan guardadas en la nube.</div>`;
+}
+
+/* ---------- DETALLE DE PRODUCTO (sin botones de venta) ---------- */
+async function detalle(id) {
+  const p = get(id); if (!p) return;
+  const ov = sheet(p.nombre, '<div class="empty">Cargando…</div>', true);
+  ov.querySelector('[data-a="edit"]').onclick = () => { ov.remove(); formProducto(id); };
+  let fotos = [], boleta = null;
+  try {
+    const [d, bo] = await Promise.all([getDoc(doc(db, 'media', id)), getDoc(doc(db, 'boletas', id))]);
+    if (d.exists()) { fotos = d.data().fotos || []; boleta = d.data().boleta || null; }
+    if (bo.exists() && bo.data().data) boleta = bo.data().data;
+  } catch (e) { err(e); }
+  const c = p.cajaId ? cajaById(p.cajaId) : null, v = p.venta;
+  let h = fotos.length ? `<div class="gallery">${fotos.map(f => `<img src="${f}">`).join('')}</div>` : '';
+  h += `<div class="block"><h3>Producto</h3>${row('Nombre', esc(p.nombre))}${row('Marca', esc(p.marca))}${row('Código', esc(p.codigo || '—'))}${p.descripcion ? row('Descripción', esc(p.descripcion)) : ''}${row('Estado', `<span class="badge b-${p.estado}">${EST[p.estado] || ''}</span>`)}${p.origen === 'personal' ? row('Llegó por', 'Envío personal') : ''}${c ? row('Caja', esc(c.nombre)) : ''}</div>`;
+  h += `<div class="block"><h3>Compra</h3>${row('Precio de compra', U_(p.precioUSD))}${row('Taxes', U_(p.taxUSD))}${row('Total', U_(n(p.precioUSD) + n(p.taxUSD)))}${row('Tipo de cambio', n(p.tc).toFixed(3))}${row('Total en soles', S_(compraPEN(p)))}${row('Lugar de compra', esc(p.lugar || '—'))}${row('Fecha', esc(p.fecha || '—'))}</div>`;
+  if (p.estado !== 'almacen') h += `<div class="block"><h3>Costo y precio</h3>${row('Parte del envío', S_(envioShare(p)))}${row('<b>Costo final</b>', '<b>' + S_(costoPEN(p)) + '</b>')}${row('Precio sugerido', S_(sugerido(p)))}${row('Precio de venta', n(p.precioVenta) ? S_(p.precioVenta) : '—')}${n(p.precioVenta) ? row('Ganancia', gHtml(ganancia(p))) : ''}</div>`;
+  if (p.estado === 'vendido' && v) h += `<div class="block"><h3>Venta</h3>${row('Fecha', esc(v.fecha))}${row('Precio vendido', S_(v.precio))}${v.destino ? row('Destino', esc(v.destino)) : ''}${row('Envío pagado', S_(v.envio))}${v.descripcion ? row('Descripción', esc(v.descripcion)) : ''}${v.vendidoPor ? row('Vendido por', esc(nombre(v.vendidoPor))) : ''}${row('<b>Ganancia neta</b>', gHtml(gananciaVenta(p)))}</div>`;
+  h += `<div class="block"><h3>Boleta de compra</h3>${boleta ? `<img src="${boleta}" style="width:100%;border-radius:10px">` : '<div class="hint">Sin boleta</div>'}</div>`;
+  h += `<div class="block"><h3>Registro</h3>${row('Creado por', p.creadoPor ? esc(nombre(p.creadoPor)) + (p.creado ? ' · ' + fechaHora(p.creado) : '') : '—')}${row('Última edición', p.editadoPor ? esc(nombre(p.editadoPor)) + ' · ' + fechaHora(p.editadoEn) : '—')}</div>`;
+  if (p.estado === 'almacen' && !p.cajaId) h += '<button class="btn" id="envCat">Enviar al catálogo</button>';
+  if (p.estado === 'stock' && p.origen === 'personal') h += '<button class="btn danger" id="devAlm">Devolver al almacén</button>';
+  ov.querySelector('.body').innerHTML = h;
+  const ec = ov.querySelector('#envCat');
+  if (ec) ec.onclick = () => { ov.remove(); setPrecio(id, true); };
+  const b = ov.querySelector('#devAlm');
+  if (b) b.onclick = async () => {
+    if (!await confirmar('¿Estás seguro?', 'El producto vuelve al Almacén y sale del Catálogo.')) return;
+    await upd(id, {estado:'almacen', origen:null}); ov.remove(); toast('Devuelto al almacén');
+  };
+}
+
+/* ---------- AÑADIR / EDITAR PRODUCTO ---------- */
+async function formProducto(id) {
+  const p = id ? get(id) : null;
+  const F = {fotos:[], boleta:null};
+  if (p) {
+    try {
+      const [d, bo] = await Promise.all([getDoc(doc(db, 'media', id)), getDoc(doc(db, 'boletas', id))]);
+      if (d.exists()) { F.fotos = [...(d.data().fotos || [])]; F.boleta = d.data().boleta || null; }
+      if (bo.exists() && bo.data().data) F.boleta = bo.data().data;
+    } catch (e) { err(e); }
+  }
+  const val = (k, d = '') => esc(p && p[k] !== undefined && p[k] !== null ? p[k] : d);
+  const showPV = p && p.estado !== 'almacen';
+  const picker = g => `<div class="pickers"><label class="filebtn">🖼 Elegir de la galería<input type="file" accept="image/*" id="${g}"></label></div>`;
+  const ov = sheet(p ? 'Editar producto' : 'Añadir producto nuevo', `
+  <div class="block"><h3>Producto</h3>
+    <label>Nombre *</label><input id="f_nombre" value="${val('nombre')}" placeholder="Ej: Bolso monograma">
+    <div class="g2"><div><label>Marca *</label><input id="f_marca" value="${val('marca')}" list="dl_marcas" placeholder="Ej: Guess"></div><div><label>Código</label><input id="f_codigo" value="${val('codigo')}" placeholder="Ej: G-001"></div></div>
+    <label>Descripción (opcional)</label><textarea id="f_desc" style="min-height:70px;font-family:inherit;font-size:15px" placeholder="Color, tamaño, estado, detalles…">${val('descripcion')}</textarea>
+    <datalist id="dl_marcas">${marcas(S.productos).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+  </div>
+  <div class="block"><h3>Fotos del producto <span id="f_fc"></span></h3><div class="photos" id="f_fotos"></div>${picker('f_fg')}<div class="hint">Hasta 3 fotos.</div></div>
+  <div class="block"><h3>Compra</h3>
+    <div class="g2"><div><label>Precio de compra ($) *</label><input id="f_precio" type="number" inputmode="decimal" step="0.01" value="${val('precioUSD')}"></div><div><label>Taxes ($)</label><input id="f_tax" type="number" inputmode="decimal" step="0.01" value="${val('taxUSD')}"></div></div>
+    <div class="g2"><div><label>Tipo de cambio *</label><input id="f_tc" type="number" inputmode="decimal" step="0.001" value="${val('tc', S.cfg.tc)}"></div><div><label>Fecha *</label><input id="f_fecha" type="date" value="${val('fecha', hoy())}"></div></div>
+    <label>Lugar de compra</label><input id="f_lugar" value="${val('lugar')}" placeholder="Ej: Macy's, outlet…">
+    <div class="row" style="margin-top:8px"><span>Total en soles</span><b id="f_tot"></b></div>
+  </div>
+  <div class="block"><h3>Boleta de compra</h3><div class="photos" id="f_bol"></div>${picker('f_bg')}<div class="hint">Opcional. Es el comprobante de lo que pagaste en la compra.</div></div>
+  ${showPV ? `<div class="block"><h3>Venta</h3><label>Precio de venta (S/)</label><input id="f_pv" type="number" inputmode="decimal" step="0.01" value="${val('precioVenta')}"></div>` : ''}
+  <button class="btn" id="f_save">Guardar</button>
+  ${p ? '<button class="btn danger" id="f_del" style="margin-top:10px">Eliminar producto</button>' : ''}`);
+  const q = s => ov.querySelector(s);
+  const draw = () => {
+    q('#f_fotos').innerHTML = F.fotos.map((f, i) => `<div class="ph" style="background-image:url(${f})"><button data-i="${i}">✕</button></div>`).join('');
+    q('#f_fc').textContent = F.fotos.length + '/3';
+    q('#f_bol').innerHTML = F.boleta ? `<div class="ph" style="background-image:url(${F.boleta})"><button data-b="1">✕</button></div>` : '';
+  };
+  const tot = () => { q('#f_tot').textContent = S_((n(q('#f_precio').value) + n(q('#f_tax').value)) * n(q('#f_tc').value)); };
+  draw(); tot();
+  ['#f_precio', '#f_tax', '#f_tc'].forEach(s => q(s).addEventListener('input', tot));
+  q('#f_fotos').onclick = e => { const i = e.target.dataset.i; if (i !== undefined) { F.fotos.splice(+i, 1); draw(); } };
+  q('#f_bol').onclick = e => { if (e.target.dataset.b) { F.boleta = null; draw(); } };
+  const addFoto = async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    if (F.fotos.length >= 3) { e.target.value = ''; return toast('Máximo 3 fotos', 'warn'); }
+    try { F.fotos.push(await comprimir(f, 900, 0.6, 280000)); draw(); } catch (x) { toast('No se pudo leer la imagen', 'warn'); }
+    e.target.value = '';
+  };
+  const addBol = async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    try { F.boleta = await comprimir(f, 1200, 0.6, 650000); draw(); } catch (x) { toast('No se pudo leer la imagen', 'warn'); }
+    e.target.value = '';
+  };
+  q('#f_fg').addEventListener('change', addFoto);
+  q('#f_bg').addEventListener('change', addBol);
+  q('#f_save').onclick = async () => {
+    const d = {nombre:q('#f_nombre').value.trim(), marca:q('#f_marca').value.trim(), codigo:q('#f_codigo').value.trim(),
+      precioUSD:n(q('#f_precio').value), taxUSD:n(q('#f_tax').value), tc:n(q('#f_tc').value), fecha:q('#f_fecha').value, lugar:q('#f_lugar').value.trim(), descripcion:q('#f_desc').value.trim()};
+    if (!d.nombre || !d.marca) return toast('Falta nombre o marca', 'warn');
+    if (!d.precioUSD) return toast('Falta el precio de compra', 'warn');
+    if (!d.tc) return toast('Falta el tipo de cambio', 'warn');
+    if (!d.fecha) return toast('Falta la fecha', 'warn');
+    if (showPV) d.precioVenta = n(q('#f_pv').value);
+    const btn = q('#f_save'); btn.disabled = true; btn.textContent = 'Guardando…';
+    try {
+      d.thumb = F.fotos[0] ? await comprimirSrc(F.fotos[0], 160, 0.6) : null;
+      let pid = id;
+      if (p) await updateDoc(doc(db, 'productos', id), {...d, ...meta()});
+      else { Object.assign(d, {estado:'almacen', origen:null, cajaId:null, precioVenta:0}, nuevoMeta()); pid = (await addDoc(collection(db, 'productos'), d)).id; }
+      await setDoc(doc(db, 'media', pid), {fotos:F.fotos});
+      await setDoc(doc(db, 'boletas', pid), {data:F.boleta || null});
+      ov.remove(); toast(p ? 'Cambios guardados' : 'Producto guardado');
+    } catch (e) { err(e); btn.disabled = false; btn.textContent = 'Guardar'; }
+  };
+  const del = q('#f_del');
+  if (del) del.onclick = async () => {
+    if (!await confirmar('¿Eliminar este producto?', 'Se borra del Inventario. Podrás recuperarlo restaurando una copia.')) return;
+    try { await deleteDoc(doc(db, 'productos', id)); ov.remove(); toast('Producto eliminado'); } catch (e) { err(e); }
+  };
+}
+
+/* ---------- VENDER ---------- */
+function vender(id) {
+  const p = get(id), costo = costoPEN(p);
+  const ov = sheet('Marcar como vendido', `
+  <div class="block"><div style="font-weight:700">${esc(p.nombre)}</div><div class="hint">${esc(p.marca)} · Costo final ${S_(costo)}</div></div>
+  <div class="block"><h3>Venta</h3>
+    <div class="g2"><div><label>Precio vendido (S/)</label><input id="v_p" type="number" inputmode="decimal" step="0.01" value="${n(p.precioVenta) || ''}"></div><div><label>Fecha</label><input id="v_f" type="date" value="${hoy()}"></div></div>
+    <label>Envío</label>
+    <div class="chips" id="v_t"><button class="chip on" data-t="cero">S/ 0</button><button class="chip" data-t="pers">Personalizado</button></div>
+    <div id="v_pw" style="display:none">
+      <label>Destino</label><input id="v_d" placeholder="Ej: Lima, Provincia, Arequipa…">
+      <label>Monto del envío (S/)</label><input id="v_m" type="number" inputmode="decimal" step="0.01">
+    </div>
+    <label>Descripción (opcional)</label><textarea id="v_desc" style="min-height:60px;font-family:inherit;font-size:15px" placeholder="Cliente, método de pago, cualquier detalle…"></textarea>
+    <div class="row" style="margin-top:8px"><span>Ganancia neta</span><span id="v_g"></span></div>
+  </div>
+  <button class="btn" id="v_ok">Marcar vendido</button>`);
+  let t = 'cero'; const q = s => ov.querySelector(s);
+  const env = () => t === 'cero' ? 0 : n(q('#v_m').value);
+  const calc = () => { q('#v_g').innerHTML = gHtml(n(q('#v_p').value) - costo - env()); };
+  q('#v_t').onclick = e => {
+    const b = e.target.closest('[data-t]'); if (!b) return; t = b.dataset.t;
+    ov.querySelectorAll('#v_t .chip').forEach(c => c.classList.toggle('on', c === b));
+    q('#v_pw').style.display = t === 'pers' ? 'block' : 'none'; calc();
+  };
+  ov.addEventListener('input', calc); calc();
+  q('#v_ok').onclick = async () => {
+    const precio = n(q('#v_p').value);
+    if (!precio) return toast('Falta el precio vendido', 'warn');
+    if (t === 'pers' && q('#v_m').value === '') return toast('Falta el monto del envío', 'warn');
+    if (!await confirmar('¿Estás seguro?', 'Se marcará como vendido por ' + S_(precio) + '.')) return;
+    const venta = {precio, envio:env(), tipo:t, destino:t === 'pers' ? q('#v_d').value.trim() : '', fecha:q('#v_f').value || hoy(), descripcion:q('#v_desc').value.trim(), vendidoPor:yo()};
+    try { await upd(id, {estado:'vendido', venta}); ov.remove(); toast('Venta registrada'); } catch (e) {}
+  };
+}
+
+/* ---------- PRECIO DE VENTA / ENVIAR AL CATÁLOGO (envío personal) ---------- */
+function setPrecio(id, personal = false) {
+  const p = get(id), costo = personal ? compraPEN(p) : costoPEN(p), sug = sugCosto(costo);
+  const ov = sheet(personal ? 'Enviar al catálogo' : 'Precio de venta', `
+  <div class="block"><div style="font-weight:700">${esc(p.nombre)}</div><div class="hint">${esc(p.marca)}</div>
+  ${personal ? '<div class="hint">Envío personal: no pasa por caja y no tiene costo de envío.</div>' : ''}
+  ${row('Costo final', S_(costo))}
+  ${row('Precio sugerido (' + n(S.cfg.margen) + ' %)', '<b>' + S_(sug) + '</b>')}
+  <label>Precio de venta (S/)${personal ? ' *' : ''}</label><input id="s_p" type="number" inputmode="decimal" step="0.01" value="${n(p.precioVenta) || ''}">
+  <button class="btn ghost sm" id="s_sug" style="margin-top:8px">Usar sugerido (${S_(sug)})</button>
+  <div class="row" style="margin-top:8px"><span>Ganancia</span><span id="s_g"></span></div></div>
+  <button class="btn" id="s_ok">${personal ? 'Enviar al catálogo' : 'Guardar'}</button>`);
+  const q = s => ov.querySelector(s);
+  const calc = () => { q('#s_g').innerHTML = gHtml(n(q('#s_p').value) - costo); };
+  q('#s_p').addEventListener('input', calc); calc();
+  q('#s_sug').onclick = () => { q('#s_p').value = sug; calc(); };
+  q('#s_ok').onclick = async () => {
+    const pv = n(q('#s_p').value);
+    try {
+      if (personal) {
+        if (!pv) return toast('Falta el precio de venta', 'warn');
+        if (!await confirmar('¿Estás seguro?', 'El producto pasa al Catálogo como envío personal por ' + S_(pv) + '.')) return;
+        await upd(id, {estado:'stock', origen:'personal', cajaId:null, precioVenta:pv}); toast('Enviado al catálogo');
+      } else { await upd(id, {precioVenta:pv}); toast('Precio guardado'); }
+      ov.remove();
+    } catch (e) {}
+  };
+}
+
+/* ---------- CAJA: crear / editar ---------- */
+  function formCaja(id) {
+  const c = id ? cajaById(id) : null;
+  const v = (k, d = '') => esc(c && c[k] !== undefined && c[k] !== null ? c[k] : d);
+  const num = (idf, k, d = '') => `<input id="${idf}" type="number" inputmode="decimal" step="0.01" value="${v(k, d)}">`;
+  const ov = sheet(c ? 'Editar caja' : 'Nueva caja', `
+  <div class="block"><h3>Datos</h3>
+    <label>Nombre</label><input id="c_n" value="${v('nombre', 'Caja ' + (S.cajas.length + 1))}">
+    <div class="g2"><div><label>Fecha</label><input id="c_f" type="date" value="${v('fecha', hoy())}"></div><div><label>Tipo de cambio</label><input id="c_tc" type="number" inputmode="decimal" step="0.001" value="${v('tc', S.cfg.tc)}"></div></div>
+  </div>
+  <div class="block"><h3>Costos de envío ($)</h3>
+    <div class="g2"><div><label>Kilos</label>${num('c_k', 'kilos')}</div><div><label>Costo por kilo</label>${num('c_ck', 'costoKg', S.cfg.costoKg)}</div></div>
+    <div class="g2"><div><label>Envío a Miami</label>${num('c_em', 'envioMiami')}</div><div><label>Otros</label>${num('c_o', 'otros')}</div></div>
+    <div class="g2"><div><label>Caja mediana</label>${num('c_cm', 'cajaMed')}</div><div><label>Caja grande</label>${num('c_cg', 'cajaGrande')}</div></div>
+    <div class="row" style="margin-top:8px"><span>Total del envío</span><b id="c_tot"></b></div>
+  </div>
+  <button class="btn" id="c_save">Guardar</button>`);
+  const q = s => ov.querySelector(s);
+  const data = () => ({nombre:q('#c_n').value.trim() || 'Caja', fecha:q('#c_f').value || hoy(), tc:n(q('#c_tc').value), kilos:n(q('#c_k').value), costoKg:n(q('#c_ck').value), envioMiami:n(q('#c_em').value), otros:n(q('#c_o').value), cajaMed:n(q('#c_cm').value), cajaGrande:n(q('#c_cg').value)});
+  const tot = () => { const d = data(); q('#c_tot').textContent = U_(cajaTotUSD(d)) + ' · ' + S_(cajaTotPEN(d)); };
+  ov.addEventListener('input', tot); tot();
+  q('#c_save').onclick = async () => {
+    const d = data(); if (!d.tc) return toast('Falta el tipo de cambio', 'warn');
+    try {
+      if (c) await updateDoc(doc(db, 'cajas', id), {...d, ...meta()});
+      else { const r = await addDoc(collection(db, 'cajas'), {...d, estado:'armado', ...nuevoMeta()}); S.cajaOpen = r.id; }
+      ov.remove(); toast(c ? 'Caja actualizada' : 'Caja creada'); render();
+    } catch (e) { err(e); }
+  };
+}
+
+/* ---------- CAJA: agregar productos del almacén ---------- */
+function agregarCaja() {
+  const c = cajaById(S.cajaOpen); if (!c) return;
+  const disp = S.productos.filter(p => p.estado === 'almacen' && !p.cajaId);
+  const ov = sheet('Agregar productos', disp.length
+    ? disp.map(p => `<label class="pick"><input type="checkbox" value="${p.id}">${thumb(p)}<div class="cinfo"><div class="t">${esc(p.nombre)}</div><div class="s">${esc(p.marca)}${p.codigo ? ' · ' + esc(p.codigo) : ''} · ${S_(compraPEN(p))}</div></div></label>`).join('') + '<button class="btn" id="a_ok" style="margin-top:8px">Agregar a la caja</button>'
+    : '<div class="empty">No hay productos en el Almacén. Créalos primero en Inventario.</div>');
+  const ok = ov.querySelector('#a_ok');
+  if (ok) ok.onclick = async () => {
+    const ids = [...ov.querySelectorAll('input:checked')].map(i => i.value);
+    if (!ids.length) return toast('Selecciona al menos uno', 'warn');
+    try { const b = writeBatch(db); ids.forEach(i => b.update(doc(db, 'productos', i), {cajaId:c.id, estado:'caja', ...meta()})); await b.commit(); ov.remove(); toast(ids.length + ' agregado(s) a la caja'); } catch (e) { err(e); }
+  };
+}
+
+/* ---------- configuración ---------- */
+function formCfg() {
+  const c = S.cfg;
+  const ov = sheet('Valores por defecto', `<div class="block">
+    <div class="g2"><div><label>Tipo de cambio</label><input id="g_tc" type="number" inputmode="decimal" step="0.001" value="${n(c.tc)}"></div><div><label>Costo por kilo ($)</label><input id="g_ck" type="number" inputmode="decimal" step="0.01" value="${n(c.costoKg)}"></div></div>
+    <label>Margen de ganancia estimada (%)</label><input id="g_m" type="number" inputmode="decimal" step="1" value="${n(c.margen)}">
+    <div class="hint">Precio sugerido = costo final + este porcentaje.</div>
+  </div><button class="btn" id="g_ok">Guardar</button>`);
+  const q = s => ov.querySelector(s);
+  q('#g_ok').onclick = async () => {
+    try { await setDoc(doc(db, 'config', 'app'), {tc:n(q('#g_tc').value), costoKg:n(q('#g_ck').value), margen:n(q('#g_m').value)}, {merge:true}); ov.remove(); toast('Guardado'); } catch (e) { err(e); }
+  };
+}
+
+/* ---------- GASTOS: formularios ---------- */
+const catSelect = (sel) => `<select id="x_cat">${allCats().map(c => `<option ${c === sel ? 'selected' : ''}>${esc(c)}</option>`).join('')}${sel && !allCats().includes(sel) ? `<option selected>${esc(sel)}</option>` : ''}</select>`;
+function formGasto(id) {
+  const g = id ? S.gastos.find(x => x.id === id) : null;
+  const ov = sheet(g ? 'Editar gasto' : 'Nuevo gasto', `<div class="block">
+    <div class="g2"><div><label>Fecha</label><input id="x_f" type="date" value="${esc(g ? g.fecha : hoy())}"></div><div><label>Monto (S/) *</label><input id="x_m" type="number" inputmode="decimal" step="0.01" value="${g ? n(g.monto) : ''}"></div></div>
+    <label>Categoría</label>${catSelect(g ? g.categoria : CATS[0])}
+    <label>Concepto (opcional)</label><input id="x_c" value="${esc(g ? g.concepto : '')}" placeholder="Ej: Plan mensual, campaña Navidad…">
+    ${g ? '' : `<label class="pick" style="margin-top:12px"><input type="checkbox" id="x_r"> Se repite cada mes</label>
+    <div id="x_rw" style="display:none"><label>Día de cobro</label><input id="x_d" type="number" inputmode="numeric" min="1" max="31" value="${new Date().getDate()}"><div class="hint">Se registra solo cada mes en ese día.</div></div>`}
+  </div><button class="btn" id="x_ok">Guardar</button>${g ? '<button class="btn danger" id="x_del" style="margin-top:10px">Eliminar gasto</button>' : ''}`);
+  const q = s => ov.querySelector(s);
+  if (q('#x_r')) q('#x_r').addEventListener('change', () => { q('#x_rw').style.display = q('#x_r').checked ? 'block' : 'none'; });
+  if (q('#x_f') && q('#x_d')) q('#x_f').addEventListener('change', () => { const v = q('#x_f').value; if (v) q('#x_d').value = +v.slice(8, 10); });
+  q('#x_ok').onclick = async () => {
+    const d = {fecha:q('#x_f').value || hoy(), categoria:q('#x_cat').value, concepto:q('#x_c').value.trim(), monto:n(q('#x_m').value)};
+    if (!d.monto) return toast('Falta el monto', 'warn');
+    try {
+      if (g) await updateDoc(doc(db, 'gastos', id), {...d, ...meta()});
+      else if (q('#x_r') && q('#x_r').checked) {
+        const dia = Math.min(31, Math.max(1, Math.round(n(q('#x_d').value)) || 1));
+        await addDoc(collection(db, 'recurrentes'), {categoria:d.categoria, concepto:d.concepto, monto:d.monto, dia, inicio:d.fecha.slice(0, 7), ultimo:null, activo:true, ...nuevoMeta()});
+      } else await addDoc(collection(db, 'gastos'), {...d, ...nuevoMeta()});
+      ov.remove(); toast(g ? 'Gasto actualizado' : 'Gasto guardado');
+    } catch (e) { err(e); }
+  };
+  const del = q('#x_del');
+  if (del) del.onclick = async () => { if (!await confirmar('¿Eliminar este gasto?')) return; try { await deleteDoc(doc(db, 'gastos', id)); ov.remove(); toast('Gasto eliminado'); } catch (e) { err(e); } };
+}
+function gastoDet(id) {
+  const g = S.gastos.find(x => x.id === id); if (!g) return;
+  const ov = sheet('Gasto', `<div class="block">${row('Fecha', esc(g.fecha))}${row('Categoría', esc(g.categoria))}${row('Concepto', esc(g.concepto || '—'))}${row('Monto', '<b>' + S_(g.monto) + '</b>')}${g.recurrenteId ? row('Tipo', 'Mensual (automático)') : ''}${g.creadoPor ? row('Creado por', esc(nombre(g.creadoPor))) : ''}${g.editadoPor ? row('Última edición', esc(nombre(g.editadoPor)) + ' · ' + fechaHora(g.editadoEn)) : ''}</div>`, true);
+  ov.querySelector('[data-a="edit"]').onclick = () => { ov.remove(); formGasto(id); };
+}
+function recDet(id) {
+  const r = S.recurrentes.find(x => x.id === id); if (!r) return;
+  const act = r.activo !== false;
+  const ov = sheet('Gasto mensual', `<div class="block">${row('Categoría', esc(r.categoria))}${row('Concepto', esc(r.concepto || '—'))}${row('Monto', '<b>' + S_(r.monto) + '</b>')}${row('Día de cobro', n(r.dia))}${row('Estado', act ? 'Activo' : 'Pausado')}<div class="hint">Si un mes pagaste otro monto, edita solo ese mes en la lista de gastos.</div></div>
+  <button class="btn sec" id="r_p">${act ? 'Pausar' : 'Reanudar'}</button><button class="btn danger" id="r_t" style="margin-top:10px">Terminar</button>`, true);
+  const q = s => ov.querySelector(s);
+  q('[data-a="edit"]').onclick = () => { ov.remove(); formRec(id); };
+  q('#r_p').onclick = async () => {
+    if (!await confirmar(act ? '¿Pausar este gasto?' : '¿Reanudar este gasto?', act ? 'No se registrará mientras esté pausado.' : 'Se vuelve a registrar desde este mes.')) return;
+    try {
+      if (act) await updateDoc(doc(db, 'recurrentes', id), {activo:false, ...meta()});
+      else { const pm = prevMes(mesActual()); await updateDoc(doc(db, 'recurrentes', id), {activo:true, ultimo:(r.ultimo && r.ultimo > pm) ? r.ultimo : pm, ...meta()}); }
+      ov.remove(); toast(act ? 'Pausado' : 'Reanudado');
+    } catch (e) { err(e); }
+  };
+  q('#r_t').onclick = async () => {
+    if (!await confirmar('¿Terminar este gasto mensual?', 'Ya no se registrará más. Los meses ya registrados se quedan.')) return;
+    try { await deleteDoc(doc(db, 'recurrentes', id)); ov.remove(); toast('Gasto mensual terminado'); } catch (e) { err(e); }
+  };
+}
+function formRec(id) {
+  const r = S.recurrentes.find(x => x.id === id); if (!r) return;
+  const ov = sheet('Editar gasto mensual', `<div class="block">
+    <div class="g2"><div><label>Monto (S/)</label><input id="x_m" type="number" inputmode="decimal" step="0.01" value="${n(r.monto)}"></div><div><label>Día de cobro</label><input id="x_d" type="number" inputmode="numeric" min="1" max="31" value="${n(r.dia)}"></div></div>
+    <label>Categoría</label>${catSelect(r.categoria)}
+    <label>Concepto (opcional)</label><input id="x_c" value="${esc(r.concepto || '')}">
+    <div class="hint">Los cambios aplican a los próximos meses.</div>
+  </div><button class="btn" id="x_ok">Guardar</button>`);
+  const q = s => ov.querySelector(s);
+  q('#x_ok').onclick = async () => {
+    const monto = n(q('#x_m').value); if (!monto) return toast('Falta el monto', 'warn');
+    try { await updateDoc(doc(db, 'recurrentes', id), {monto, dia:Math.min(31, Math.max(1, Math.round(n(q('#x_d').value)) || 1)), categoria:q('#x_cat').value, concepto:q('#x_c').value.trim(), ...meta()}); ov.remove(); toast('Guardado'); } catch (e) { err(e); }
+  };
+}
+function formCat(nombre) {
+  const ov = sheet(nombre ? 'Editar categoría' : 'Nueva categoría', `<div class="block"><label>Nombre</label><input id="k_n" value="${esc(nombre || '')}"></div><button class="btn" id="k_ok">Guardar</button>${nombre ? '<button class="btn danger" id="k_del" style="margin-top:10px">Eliminar categoría</button>' : ''}`);
+  const q = s => ov.querySelector(s);
+  const lista = [...(S.cfg.catsGasto || [])];
+  q('#k_ok').onclick = async () => {
+    const v = q('#k_n').value.trim(); if (!v) return toast('Escribe un nombre', 'warn');
+    if (v !== nombre && allCats().includes(v)) return toast('Esa categoría ya existe', 'warn');
+    try {
+      if (nombre) {
+        lista[lista.indexOf(nombre)] = v;
+        const ops = [...S.gastos.filter(g => g.categoria === nombre).map(g => ['gastos', g.id]), ...S.recurrentes.filter(r => r.categoria === nombre).map(r => ['recurrentes', r.id])];
+        for (let i = 0; i < ops.length; i += 400) { const b = writeBatch(db); ops.slice(i, i + 400).forEach(([c, x]) => b.update(doc(db, c, x), {categoria:v})); await b.commit(); }
+      } else lista.push(v);
+      await setDoc(doc(db, 'config', 'app'), {catsGasto:lista}, {merge:true}); ov.remove(); toast('Categoría guardada');
+    } catch (e) { err(e); }
+  };
+  const del = q('#k_del');
+  if (del) del.onclick = async () => {
+    if (!await confirmar('¿Eliminar esta categoría?', 'Los gastos que ya la usan conservan el nombre.')) return;
+    try { await setDoc(doc(db, 'config', 'app'), {catsGasto:lista.filter(c => c !== nombre)}, {merge:true}); ov.remove(); toast('Categoría eliminada'); } catch (e) { err(e); }
+  };
+}
+
+/* ---------- GASTOS: registro automático mensual ---------- */
+let generando = false;
+async function generarRecurrentes() {
+  if (generando) return; generando = true;
+  try {
+    const cur = mesActual(), h = hoy();
+    for (const r of S.recurrentes) {
+      if (r.activo === false || !r.inicio) continue;
+      let m = r.ultimo ? sigMes(r.ultimo) : r.inicio; const nuevos = [];
+      while (m <= cur && nuevos.length < 60) { const f = fechaMes(m, r.dia); if (f > h) break; nuevos.push([m, f]); m = sigMes(m); }
+      if (!nuevos.length) continue;
+      const b = writeBatch(db);
+      nuevos.forEach(([mm, f]) => b.set(doc(db, 'gastos', r.id + '_' + mm), {fecha:f, categoria:r.categoria, concepto:r.concepto || '', monto:n(r.monto), recurrenteId:r.id, creado:Date.now(), creadoPor:r.creadoPor || ''}));
+      b.update(doc(db, 'recurrentes', r.id), {ultimo:nuevos[nuevos.length - 1][0]});
+      await b.commit();
+    }
+  } catch (e) { err(e); }
+  generando = false;
+}
+
+/* ---------- COPIA DE SEGURIDAD: lógica ---------- */
+const datosRespaldo = () => JSON.stringify({v:1, fecha:new Date().toISOString(), productos:S.productos.map(({thumb, ...p}) => p), cajas:S.cajas, gastos:S.gastos, recurrentes:S.recurrentes, config:S.cfg});
+async function cargarRespaldos() {
+  try { const snap = await getDocs(collection(db, 'respaldos')); S.respaldos = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => b.creado - a.creado); }
+  catch (e) { err(e); S.respaldos = []; }
+  render();
+}
+async function hacerCopia() {
+  const json = datosRespaldo();
+  if (json.length > 950000) return toast('Hay demasiados datos para una copia en la nube. Usa "Copiar respaldo".', 'warn');
+  try {
+    const id = String(Date.now()), b = writeBatch(db);
+    b.set(doc(db, 'respaldosData', id), {data:json});
+    b.set(doc(db, 'respaldos', id), {creado:Date.now(), np:S.productos.length, nc:S.cajas.length, ng:S.gastos.length, por:yo()});
+    await b.commit(); toast('Copia guardada'); cargarRespaldos();
+  } catch (e) { err(e); }
+}
+async function restaurar(o) {
+  if (!o || o.v !== 1 || !Array.isArray(o.productos)) return toast('El respaldo no es válido', 'warn');
+  try {
+    const map = {productos:o.productos, cajas:o.cajas || [], gastos:o.gastos || [], recurrentes:o.recurrentes || []};
+    const actual = {productos:S.productos, cajas:S.cajas, gastos:S.gastos, recurrentes:S.recurrentes};
+    const ops = [];
+    for (const col in map) { const ids = new Set(map[col].map(x => x.id)); actual[col].forEach(x => { if (!ids.has(x.id)) ops.push(['del', col, x.id]); }); }
+    for (const p of map.productos) {
+      const cur = get(p.id); let thumb = (cur && cur.thumb) || null;
+      if (!thumb) { try { const d = await getDoc(doc(db, 'media', p.id)); const f = d.exists() && (d.data().fotos || [])[0]; if (f) thumb = await comprimirSrc(f, 160, 0.6); } catch (e) {} }
+      const {id, ...rest} = p; ops.push(['set', 'productos', id, {...rest, thumb}]);
+    }
+    ['cajas', 'gastos', 'recurrentes'].forEach(col => map[col].forEach(x => { const {id, ...rest} = x; ops.push(['set', col, id, rest]); }));
+    if (o.config) ops.push(['set', 'config', 'app', o.config]);
+    for (let i = 0; i < ops.length; i += 400) {
+      const b = writeBatch(db);
+      ops.slice(i, i + 400).forEach(([t, col, id, data]) => { if (t === 'del') b.delete(doc(db, col, id)); else b.set(doc(db, col, id), data); });
+      await b.commit();
+    }
+    toast('Datos restaurados');
+  } catch (e) { err(e); }
+}
+function copiarTexto() {
+  const json = datosRespaldo();
+  const ov = sheet('Copiar respaldo', `<div class="block"><textarea id="t_x" readonly></textarea><div class="hint">Pégalo en WhatsApp, Notas o un correo para guardarlo.</div></div><button class="btn" id="t_ok">Copiar</button>`);
+  const t = ov.querySelector('#t_x'); t.value = json;
+  ov.querySelector('#t_ok').onclick = async () => {
+    try { await navigator.clipboard.writeText(json); toast('Respaldo copiado'); }
+    catch (e) { t.focus(); t.select(); try { document.execCommand('copy') ? toast('Respaldo copiado') : toast('Mantén presionado el texto para copiarlo', 'warn'); } catch (x) { toast('Mantén presionado el texto para copiarlo', 'warn'); } }
+  };
+}
+function restTexto() {
+  const ov = sheet('Restaurar desde texto', `<div class="block"><textarea id="t_x" placeholder="Pega aquí el texto del respaldo"></textarea></div><button class="btn" id="t_ok">Restaurar</button>`);
+  ov.querySelector('#t_ok').onclick = async () => {
+    let o; try { o = JSON.parse(ov.querySelector('#t_x').value); } catch (e) { return toast('El texto no es un respaldo válido', 'warn'); }
+    if (!await confirmar('¿Restaurar este respaldo?', 'Tus datos actuales serán reemplazados por los del respaldo.')) return;
+    ov.remove(); await restaurar(o);
+  };
+}
+
+/* ---------- acciones ---------- */
+const ACT = {
+  catTab: (id, v) => { S.catTab = v; S.marca = ''; render(); },
+  invTab: (id, v) => { S.invTab = v; S.marca = ''; render(); },
+  marca: (id, v) => { S.marca = S.marca === v ? '' : v; render(); },
+  per: (id, v) => { S.resPer = v; render(); },
+  det: id => detalle(id),
+  nuevoProd: () => formProducto(),
+  vender: id => vender(id),
+  precio: id => setPrecio(id),
+  enviarCat: id => setPrecio(id, true),
+  ocultar: async id => { if (!await confirmar('¿Estás seguro?', 'El producto se oculta del Catálogo (por ejemplo, si te lo quedas).')) return; await upd(id, {estado:'oculto'}); toast('Producto ocultado'); },
+  mostrar: async id => { if (!await confirmar('¿Estás seguro?', 'El producto vuelve a Disponibles.')) return; await upd(id, {estado:'stock'}); toast('Producto disponible'); },
+  deshacerVenta: async id => { if (!await confirmar('¿Deshacer esta venta?', 'El producto vuelve a Disponibles.')) return; await upd(id, {estado:'stock', venta:null}); toast('Venta deshecha'); },
+  nuevaCaja: () => formCaja(),
+  openCaja: id => { S.cajaOpen = id; render(); window.scrollTo(0, 0); },
+  cajaBack: () => { S.cajaOpen = null; render(); },
+  editCaja: id => formCaja(id),
+  agregarCaja: () => agregarCaja(),
+  quitarCaja: async id => { if (!await confirmar('¿Quitar de la caja?', 'El producto vuelve al Almacén.')) return; await upd(id, {cajaId:null, estado:'almacen'}); toast('Quitado de la caja'); },
+  cajaLista: async () => {
+    const c = cajaById(S.cajaOpen), ps = cajaProds(c), sin = ps.filter(p => !n(p.precioVenta)).length;
+    if (!await confirmar('¿Estás seguro?', ps.length + ' producto(s) pasarán al Catálogo.' + (sin ? ' ' + sin + ' aún no tienen precio de venta.' : ''))) return;
+    try { const b = writeBatch(db); b.update(doc(db, 'cajas', c.id), {estado:'lista', ...meta()}); ps.forEach(p => b.update(doc(db, 'productos', p.id), {estado:'stock', origen:'caja', ...meta()})); await b.commit(); toast('Caja lista: productos en el Catálogo'); } catch (e) { err(e); }
+  },
+  reabrir: async () => {
+    const c = cajaById(S.cajaOpen), ps = cajaProds(c);
+    if (ps.some(p => p.estado === 'vendido')) return toast('No se puede: ya hay productos vendidos', 'warn');
+    if (!await confirmar('¿Reabrir la caja?', 'Sus productos salen del Catálogo hasta que la marques lista otra vez.')) return;
+    try { const b = writeBatch(db); b.update(doc(db, 'cajas', c.id), {estado:'armado', ...meta()}); ps.forEach(p => b.update(doc(db, 'productos', p.id), {estado:'caja', ...meta()})); await b.commit(); toast('Caja reabierta'); } catch (e) { err(e); }
+  },
+  delCaja: async () => {
+    const c = cajaById(S.cajaOpen), ps = cajaProds(c);
+    if (!await confirmar('¿Eliminar esta caja?', 'Sus productos vuelven al Almacén.')) return;
+    try { const b = writeBatch(db); ps.forEach(p => b.update(doc(db, 'productos', p.id), {cajaId:null, estado:'almacen', ...meta()})); b.delete(doc(db, 'cajas', c.id)); await b.commit(); S.cajaOpen = null; render(); toast('Caja eliminada'); } catch (e) { err(e); }
+  },
+  editCfg: () => formCfg(),
+  masView: (id, v) => { S.masView = v || null; if (v === 'backup') { S.respaldos = null; cargarRespaldos(); } render(); window.scrollTo(0, 0); },
+  nuevoGasto: () => formGasto(),
+  gastoDet: id => gastoDet(id),
+  recDet: id => recDet(id),
+  nuevaCat: () => formCat(),
+  editCat: (id, v) => formCat(v),
+  hacerCopia: () => hacerCopia(),
+  copiarTexto: () => copiarTexto(),
+  restTexto: () => restTexto(),
+  restCopia: async id => {
+    if (!await confirmar('¿Restaurar esta copia?', 'Tus datos actuales serán reemplazados por los de esta copia.')) return;
+    try { const d = await getDoc(doc(db, 'respaldosData', id)); if (!d.exists()) return toast('No se encontró la copia', 'warn'); await restaurar(JSON.parse(d.data().data)); } catch (e) { err(e); }
+  },
+  borrarCopia: async id => {
+    if (!await confirmar('¿Eliminar esta copia?')) return;
+    try { const b = writeBatch(db); b.delete(doc(db, 'respaldos', id)); b.delete(doc(db, 'respaldosData', id)); await b.commit(); toast('Copia eliminada'); cargarRespaldos(); } catch (e) { err(e); }
+  },
+  logout: async () => { if (await confirmar('¿Cerrar sesión?')) signOut(auth); }
+};
+$('#view').addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const f = ACT[el.dataset.act]; if (f) Promise.resolve(f(el.dataset.id, el.dataset.v)).catch(() => {});
+});
+$('#view').addEventListener('input', e => {
+  if (e.target.id === 'q') { S.q = e.target.value; render(); }
+  if (e.target.id === 'desc') { S.desc = +e.target.value; $('#descLbl').textContent = S.desc + '%'; $('#simbox').innerHTML = simHTML(); }
+});
+$('#view').addEventListener('change', e => {
+  if (e.target.id === 'resMes') { S.resMes = e.target.value || mesActual(); render(); }
+  if (e.target.id === 'resAnio') { S.resAnio = +e.target.value; render(); }
+  if (e.target.id === 'gMes') { S.gMes = e.target.value || mesActual(); render(); }
+});
+/* ---------- botón atrás del celular ---------- */
+let guardia = false, salir = 0;
+const ponerGuardia = () => { if (!guardia) { history.pushState({g:1}, ''); guardia = true; } };
+ponerGuardia();
+document.addEventListener('click', ponerGuardia, true);
+window.addEventListener('popstate', () => {
+  guardia = false;
+  if (!auth.currentUser) return;
+  const ovs = document.querySelectorAll('.ov');
+  if (ovs.length) {
+    const top = ovs[ovs.length - 1], no = top.querySelector('[data-r="0"]');
+    no ? no.click() : top.remove();
+  } else if (S.an) {
+    S.an = false; render(); window.scrollTo(0, 0);
+  } else if (S.cajaOpen) {
+    S.cajaOpen = null; render(); window.scrollTo(0, 0);
+  } else if (S.masView) {
+    S.masView = null; render(); window.scrollTo(0, 0);
+  } else if (S.tab !== 'resumen') {
+    S.tab = 'resumen'; S.q = ''; S.marca = ''; render(); window.scrollTo(0, 0);
+  } else {
+    if (Date.now() - salir < 2000) { history.back(); return; }
+    salir = Date.now(); toast('Presiona atrás otra vez para salir', 'warn');
+  }
+  ponerGuardia();
+});
+</script>
+</body>
+</html>
